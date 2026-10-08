@@ -37,14 +37,14 @@ public enum OnlineAwait
 
 public class Player
 {
-    public string Playername;
+    public string Playername = string.Empty;
     public PlayerSymbol Symbol;
     public bool IsAI;
 }
 
 public class Winner
 {
-    public Player Player;
+    public Player Player = null!;
     public WinType Type;
     public int Row;
     public int Col;
@@ -565,24 +565,58 @@ public class RoundInfo
 
     public void MakeOnlineMove(int row, int col)
     {
-        if (!Board.IsMoveAllowed(row, col) || Room == null)
+        var room = Room;
+        if (!Board.IsMoveAllowed(row, col) || room == null)
             return;
 
-        Board.MakeMove(row, col, CurrentPlayer.Symbol);
-        Uploader.UploadNewEntry(new NewMove(Room.Identifier, row, col, (int) Board.Turn, CurrentPlayer.Symbol));
+        var currentPlayer = CurrentPlayer.Symbol;
+        Board.MakeMove(row, col, currentPlayer);
+        var move = new NewMove(room.Identifier, row, col, (int) Board.Turn, currentPlayer);
 
         Winner = IsGameDone(row, col);
-        if (Winner != null)
+        var gameIsDone = Winner != null;
+        if (gameIsDone)
         {
             Timeout.Restart();
             Board.BoardDone = true;
-            if (!IsHost)
-                Task.Run(async () => await AwaitReplay(CancellationToken.Token));
         }
         else
         {
             NextPlayer();
-            Task.Run(async () => await AwaitMove(CancellationToken.Token));
+        }
+
+        _ = Task.Run(() => SendOnlineMoveAndContinue(move, room, gameIsDone, CancellationToken.Token));
+    }
+
+    private async Task SendOnlineMoveAndContinue(NewMove move, OnlineRoom room, bool gameIsDone, CancellationToken token)
+    {
+        try
+        {
+            await Uploader.UploadNewEntry(move).ConfigureAwait(false);
+
+            // A reset or room change can happen while the upload is in flight.
+            if (Room != room || token.IsCancellationRequested)
+                return;
+
+            if (gameIsDone)
+            {
+                if (!IsHost)
+                    await AwaitReplay(token).ConfigureAwait(false);
+            }
+            else
+            {
+                await AwaitMove(token).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A new round or room intentionally cancels this online operation.
+        }
+        catch (Exception e)
+        {
+            Plugin.Log.Error(e, "Sending online move failed.");
+            if (Room == room)
+                Room = null;
         }
     }
 
@@ -830,12 +864,12 @@ public class RoundInfo
         public double Value;
         public PlayerSymbol MyPiece;
 
-        private Square Move;
-        private Node BestMoveNode;
+        private Square? Move;
+        private Node? BestMoveNode;
 
-        public Square BestMove => BestMoveNode.Move;
+        public Square? BestMove => BestMoveNode?.Move;
 
-        protected Node(GameField b, Node parent, Square move)
+        protected Node(GameField b, Node? parent, Square? move)
         {
             GameField = b;
             Move = move;
@@ -908,7 +942,7 @@ public class RoundInfo
 
     private class MaxNode : Node
     {
-        public MaxNode(GameField b, Node parent, Square m) : base(b, parent, m) { }
+        public MaxNode(GameField b, Node? parent, Square? m) : base(b, parent, m) { }
 
         protected override void GenerateChildren()
         {
@@ -935,7 +969,7 @@ public class RoundInfo
 
     private class MinNode : Node
     {
-        public MinNode(GameField b, Node parent, Square m) : base(b, parent, m) { }
+        public MinNode(GameField b, Node? parent, Square? m) : base(b, parent, m) { }
 
         protected override void GenerateChildren()
         {
@@ -981,7 +1015,8 @@ public class RoundInfo
             root.MyPiece = CurrentPlayer.Symbol;
             root.FindBestMove(Board.GameField.FieldSize - 2 + (int) Difficulty, CancellationToken.Token);
 
-            MakeMove(root.BestMove.Row, root.BestMove.Col);
+            if (root.BestMove is { } bestMove)
+                MakeMove(bestMove.Row, bestMove.Col);
         }
         catch (Exception e)
         {

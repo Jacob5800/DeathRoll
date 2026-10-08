@@ -24,7 +24,7 @@ public class Bahamood
     public readonly GameWindow Window;
     public readonly DebugWindow DebugWindow;
 
-    public Player Player;
+    public Player Player = null!;
     public int CurrentLevelIdx;
     public Level? CurrentLevel;
 

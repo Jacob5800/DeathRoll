@@ -175,7 +175,8 @@ public static class UnoExtensions
             UnoColors.Green => Helper.Vec4ToUintColor(Helper.Green),
             UnoColors.Blue => Helper.Vec4ToUintColor(Helper.SoftBlue),
             UnoColors.Yellow => Helper.Vec4ToUintColor(Helper.Yellow),
-            UnoColors.Colorless => Helper.Vec4ToUintColor(Helper.LighterGrey)
+            UnoColors.Colorless => Helper.Vec4ToUintColor(Helper.LighterGrey),
+            _ => Helper.Vec4ToUintColor(Helper.LighterGrey)
         };
     }
 
