@@ -15,6 +15,16 @@ dotnet build .\DeathRoll.sln --configuration Release
 
 See [CHANGELOG.md](CHANGELOG.md) for fork-specific changes.
 
+## Install with Dalamud
+
+In the Dalamud Plugin Installer (`/xlplugins`), open **Settings → Experimental → Custom Plugin Repositories** and add:
+
+```text
+https://github.com/Jacob5800/DeathRoll/releases/latest/download/pluginmaster.json
+```
+
+The repository feed and downloadable plugin package are published automatically when a version tag is pushed. Tag versions must match the `<Version>` in `DeathRoll/DeathRoll.csproj` (for example, `v1.5.6.0`).
+
 ## Modes
 ### Venue:
 - Concise display of all concurrent players in a list-based format
