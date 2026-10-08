@@ -20,7 +20,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] public static IFramework Framework { get; private set; } = null!;
     [PluginService] public static ICommandManager Commands { get; private set; } = null!;
     [PluginService] public static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
-    [PluginService] public static IClientState ClientState { get; private set; } = null!;
+    [PluginService] public static IObjectTable ObjectTable { get; private set; } = null!;
     [PluginService] public static IChatGui Chat { get; private set; } = null!;
     [PluginService] public static ITargetManager TargetManager { get; private set; } = null!;
     [PluginService] public static IPluginLog Log { get; private set; } = null!;
@@ -177,7 +177,7 @@ public sealed class Plugin : IDalamudPlugin
         if (!Configuration.On || State is GameState.NotRunning or GameState.Done or GameState.Crash)
             return;
 
-        var local = ClientState.LocalPlayer;
+        var local = ObjectTable.LocalPlayer;
         if (local?.HomeWorld.ValueNullable?.Name != null)
             LocalPlayer = $"{local.Name}\uE05D{local.HomeWorld.Value.Name}";
 

@@ -3,6 +3,18 @@
 Plugin to help with a number of dice games.  
 Also offers games like Tic-Tac-Toe and Minesweeper.
 
+This is a maintained fork by Jacob5800, using the original DeathRoll code and assets with permission from SonyUSA, co-founder of the original project. The original project was created by Infiziert90, and its contributor credits are preserved below. This fork updates the plugin to Dalamud API 15 and .NET 10 while keeping the existing game modes.
+
+## Build
+
+Build with the .NET SDK and the Dalamud API 15 SDK installed:
+
+```powershell
+dotnet build .\DeathRoll.sln --configuration Release
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for fork-specific changes.
+
 ## Modes
 ### Venue:
 - Concise display of all concurrent players in a list-based format
